@@ -64,6 +64,13 @@ type UserPatch struct{
 	PhoneNumber Nullable[string]
 }
 
+func NewUserPatch(fullName Nullable[string], phoneNumber Nullable[string]) UserPatch{
+	return UserPatch{
+		FullName: fullName,
+		PhoneNumber: phoneNumber,
+	}
+}
+
 func (u *UserPatch) Validate()error{
 	if u.FullName.Value == nil && u.FullName.Set {
 		return fmt.Errorf("'FullName' can't be patched with Null: %w", core_errors.ErrInvalidArgument)
@@ -89,3 +96,4 @@ func (u *User) Patch(patch UserPatch) error{
 	*u = tmp
 	return nil
 }
+

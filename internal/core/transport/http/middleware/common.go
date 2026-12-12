@@ -1,7 +1,6 @@
 package core_http_middleware
 
 import (
-	"context"
 	"net/http"
 	"time"
 	"uuid"
@@ -37,7 +36,7 @@ func Logger(log *core_logger.Logger) Middleware {
 				zap.String("method", r.Method),
 			)
 
-			ctx := context.WithValue(r.Context(), "log", l)
+			ctx := core_logger.ToContext(r.Context(), l)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
@@ -79,7 +78,7 @@ func Trace() Middleware {
 
 			log.Debug(
 				"<<< done HTTP request",
-				zap.Int("status code", rw.GetStatusCodeOrPanic()),
+				zap.Int("status code", rw.GetStatusCode()),
 				zap.Duration("latency", time.Since(before)),
 			)
 		})

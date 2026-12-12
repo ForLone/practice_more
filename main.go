@@ -1,24 +1,24 @@
 package main
 
 import (
-	"fmt"
-	"math"
+    "fmt"
 )
 
-type Counter struct{ n []int }
-func (c *Counter) Inc() { c.n[0] = 22 }
-func (c *Counter) Inc2() { c.n[0] = 21 }
-type Incrementer interface{ Inc() }
+type Before struct {
+    m map[string]string
+}
+
+type After struct {
+    Before
+    s []string
+}
+
+func contrivedAfter(b Before) After {
+    return After{b, []string{"new value"}}
+}
 
 func main() {
-    c := Counter{[]int{12}}
-    c.Inc()
-    var item Incrementer = &c
-    item.Inc()
-	math.NaN()
-    fmt.Println(math.NaN())
-	b := math.NaN()
-	a := map[float64]int{b:2}
-	clear()
-	fmt.Println(len(a))
+    b := Before{map[string]string{"some": "value"}}
+    a := contrivedAfter(b)
+    fmt.Println(a.m)
 }

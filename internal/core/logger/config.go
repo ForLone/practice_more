@@ -6,25 +6,25 @@ import (
 	"github.com/kelseyhightower/envconfig"
 )
 
-type Config struct{
-	Level string `envcofig:"LEVEL" required:"true"`
+type Config struct {
+	Level  string `envcofig:"LEVEL" default:"DEBUG"`
 	Folder string `envcofig:"FOLDER" required:"true"`
 }
 
-func NewConfig()(Config, error){
+func NewConfig() (Config, error) {
 	var config Config
 
-	if err := envconfig.Process("LOGGER", &config); err != nil{
+	if err := envconfig.Process("LOGGER", &config); err != nil {
 		return Config{}, fmt.Errorf("process envconfig: %w", err)
 	}
 	return config, nil
 }
 
-func NewConfigMust() Config{
+func NewConfigMust() Config {
 	config, err := NewConfig()
-	if err != nil{
+	if err != nil {
 		err = fmt.Errorf("get Logger config: %w", err)
-		panic(err) 
+		panic(err)
 	}
 	return config
 }

@@ -11,15 +11,27 @@ import (
 	"go.uber.org/zap/zapcore"
 )
 
+type loggerContextKey struct{}
+
+var (
+	key = loggerContextKey{}
+)
+
+
+// TODO: add logger interface :(
 type Logger struct {
 	*zap.Logger
 
 	file *os.File
 }
 
-func FromContext(ctx context.Context) *Logger{
-	log, ok := ctx.Value("log").(*Logger)
-	if !ok{
+func ToContext(ctx context.Context, log *Logger) context.Context {
+	return context.WithValue(ctx, key, log)
+}
+
+func FromContext(ctx context.Context) *Logger {
+	log, ok := ctx.Value(key).(*Logger)
+	if !ok {
 		panic("no logger in context")
 	}
 	return log

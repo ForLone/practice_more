@@ -29,7 +29,7 @@ type UsersService interface {
 	DeleteUser(
 		ctx context.Context,
 		id int,
-	) (error)
+	) error
 	PatchUser(
 		ctx context.Context,
 		id int,
@@ -54,6 +54,9 @@ func (h *UsersHttpHandler) Routes() []core_http_server.Route {
 			Method:  http.MethodGet,
 			Path:    "/users",
 			Handler: h.GetUsers,
+			// Middleware: []core_http_middleware.Middleware{
+			// 	core_http_middleware.Dummy("get users middleware"),
+			// },
 		},
 		{
 			Method:  http.MethodGet,
@@ -61,16 +64,15 @@ func (h *UsersHttpHandler) Routes() []core_http_server.Route {
 			Handler: h.GetUser,
 		},
 		{
-			Method: http.MethodDelete,
-			Path: "/users/{id}",
+			Method:  http.MethodDelete,
+			Path:    "/users/{id}",
 			Handler: h.DeleteUser,
 		},
 		{
-			Method: http.MethodPatch,
-			Path: "/users/{id}",
+			Method:  http.MethodPatch,
+			Path:    "/users/{id}",
 			Handler: h.PatchUser,
 		},
 	}
-	
 
 }

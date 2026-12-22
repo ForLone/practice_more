@@ -58,6 +58,7 @@ func (h *UsersHttpHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
 	var patchStruct PatchUserRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, patchStruct); err != nil {
 		responseHandler.ErrorResponse(err, "failed to Decode and validate HTTP request")
+		return
 	}
 	userPatch := UserPatchFromRequest(patchStruct)
 

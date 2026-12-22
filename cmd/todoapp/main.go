@@ -6,18 +6,27 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
+	core_config "github.com/ForLone/practice_more/internal/core/config"
 	core_logger "github.com/ForLone/practice_more/internal/core/logger"
 	core_pgx_pool "github.com/ForLone/practice_more/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/ForLone/practice_more/internal/core/transport/http/middleware"
 	core_http_server "github.com/ForLone/practice_more/internal/core/transport/http/server"
+	postgres_tasks_repository "github.com/ForLone/practice_more/internal/features/tasks/repository/postgres"
+	tasks_service "github.com/ForLone/practice_more/internal/features/tasks/service"
+	tasks_transport_http "github.com/ForLone/practice_more/internal/features/tasks/transport/http"
 	users_postgres_repository "github.com/ForLone/practice_more/internal/features/users/repository/postgres"
 	users_service "github.com/ForLone/practice_more/internal/features/users/service"
 	users_transport_http "github.com/ForLone/practice_more/internal/features/users/transport/http"
 	"go.uber.org/zap"
 )
 
+
 func main() {
+	cfg := core_config.NewConfigMust()
+	time.Local = cfg.Timezone
+
 	ctx, cancel := signal.NotifyContext(
 		context.Background(),
 		syscall.SIGINT, syscall.SIGTERM,
@@ -33,11 +42,9 @@ func main() {
 	}
 	defer logger.Close()
 
-	logger.Debug("initializing postgres conn pool")
-	// pool, err := core_postgres_pool.NewConnPool(
-	// 	core_postgres_pool.NewConfigMust(),
-	// 	ctx,
-	// )
+	logger.Debug("application time zone", zap.Any("zone", cfg.Timezone))
+	logger.Debug("initializing postgres connection pool")
+
 	pool, err := core_pgx_pool.NewConnPool(
 		core_pgx_pool.NewConfigMust(), 
 		ctx,
@@ -52,6 +59,12 @@ func main() {
 	usersRepository := users_postgres_repository.NewUsersRepository(pool)
 	usersService := users_service.NewUsersService(usersRepository)
 	usersTransportHTTP := users_transport_http.NewUsersHttpHandler(usersService)
+
+	logger.Debug("initializing feature", zap.String("feature", "tasks"))
+	tasksRepository := postgres_tasks_repository.NewTasksRepository(pool)
+	tasksService := tasks_service.NewTasksService(tasksRepository)
+	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(&tasksService)
+
 	logger.Debug("initializing HTTP server")
 
 	httpServer := core_http_server.NewHTTPServer(
@@ -64,14 +77,9 @@ func main() {
 	)
 	apiVersionRouterV1 := core_http_server.NewApiVersion(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersTransportHTTP.Routes()...)
+	apiVersionRouterV1.RegisterRoutes(tasksTransportHTTP.Routes()...)
 	
-	apiVersionRouterV2 := core_http_server.NewApiVersion(
-		core_http_server.ApiVersion2,
-		core_http_middleware.Dummy("api v2 middleware"),
-	)
-	apiVersionRouterV2.RegisterRoutes(usersTransportHTTP.Routes()...)
-
-	httpServer.RegisterAPIRouters(apiVersionRouterV1, apiVersionRouterV2)
+	httpServer.RegisterAPIRouters(apiVersionRouterV1)
 
 	if err := httpServer.Run(ctx); err != nil{
 		logger.Error("HTTP server run err: %w", zap.Error(err))

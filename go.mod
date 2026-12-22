@@ -4,7 +4,6 @@ go 1.27.3
 
 require (
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/gorilla/mux v1.8.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/kelseyhightower/envconfig v1.4.0
 	go.uber.org/zap v1.28.0

@@ -22,7 +22,7 @@ func (s *UsersService)PatchUser(
 	}
 	patchedUser, err := s.usersRepository.PatchUser(ctx, id, user)
 	if err != nil{
-		return domain.User{}, fmt.Errorf("get user from repository: %w", err)
+		return domain.User{}, fmt.Errorf("patch user from repository: %w", err)
 	}
 	return patchedUser, nil
 }

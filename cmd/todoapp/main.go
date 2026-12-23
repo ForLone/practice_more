@@ -13,6 +13,9 @@ import (
 	core_pgx_pool "github.com/ForLone/practice_more/internal/core/repository/postgres/pool/pgx"
 	core_http_middleware "github.com/ForLone/practice_more/internal/core/transport/http/middleware"
 	core_http_server "github.com/ForLone/practice_more/internal/core/transport/http/server"
+	statistics_postgres_repository "github.com/ForLone/practice_more/internal/features/statistics/repository/postgres"
+	statistics_service "github.com/ForLone/practice_more/internal/features/statistics/service"
+	statistics_transport_http "github.com/ForLone/practice_more/internal/features/statistics/transport/http"
 	postgres_tasks_repository "github.com/ForLone/practice_more/internal/features/tasks/repository/postgres"
 	tasks_service "github.com/ForLone/practice_more/internal/features/tasks/service"
 	tasks_transport_http "github.com/ForLone/practice_more/internal/features/tasks/transport/http"
@@ -64,6 +67,10 @@ func main() {
 	tasksRepository := postgres_tasks_repository.NewTasksRepository(pool)
 	tasksService := tasks_service.NewTasksService(tasksRepository)
 	tasksTransportHTTP := tasks_transport_http.NewTasksHTTPHandler(&tasksService)
+	logger.Debug("initializing feature", zap.String("feature", "statistics"))
+	statisticsRepository := statistics_postgres_repository.NewStatisticsRepository(pool)
+	statisticsService := statistics_service.NewStattisticsService(statisticsRepository)
+	statisticsTransportHTTP := statistics_transport_http.NewStatisticsHTTPHandler(statisticsService)
 
 	logger.Debug("initializing HTTP server")
 
@@ -78,6 +85,7 @@ func main() {
 	apiVersionRouterV1 := core_http_server.NewApiVersion(core_http_server.ApiVersion1)
 	apiVersionRouterV1.RegisterRoutes(usersTransportHTTP.Routes()...)
 	apiVersionRouterV1.RegisterRoutes(tasksTransportHTTP.Routes()...)
+	apiVersionRouterV1.RegisterRoutes(statisticsTransportHTTP.Routes()...)
 	
 	httpServer.RegisterAPIRouters(apiVersionRouterV1)
 

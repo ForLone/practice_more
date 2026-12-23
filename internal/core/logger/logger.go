@@ -2,6 +2,7 @@ package core_logger
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -74,8 +75,16 @@ func (l *Logger) With(field ...zap.Field) *Logger {
 	}
 }
 
-func (l *Logger) Close() {
-	if err := l.file.Close(); err != nil {
-		fmt.Println("failed to close application logger: ", err)
+func (l *Logger) Close() error {
+	var errorList []error
+	if err := l.Logger.Sync(); err != nil{
+		errorList = append(errorList, fmt.Errorf("failed to sync logger: %w", err))
 	}
+	if err := l.file.Close(); err != nil {
+		errorList = append(errorList, fmt.Errorf("failed to close application logger: %w", err))
+	}
+	if len(errorList) != 0{
+		return errors.Join(errorList...)
+	} 
+	return nil
 }
